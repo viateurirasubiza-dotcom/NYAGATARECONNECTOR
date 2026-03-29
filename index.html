@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyagatare District Feedback System</title>
+<style>
+/* --- Body & Header --- */
+body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(120deg, #FFE5EC, #E0F7FA);
+    transition: all 0.5s ease;
+}
+
+header{
+    background: linear-gradient(135deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF);
+    color:white;
+    padding: 25px 20px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+/* --- Container --- */
+.container{
+    padding:20px; 
+    max-width:480px; 
+    margin:auto;
+    background: rgba(255,255,255,0.95);
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    margin-top:20px;
+}
+
+/* --- Inputs & Buttons --- */
+input, textarea, select, button{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+button{
+    background: #FF6B6B;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+    transition: all 0.3s ease;
+}
+button:hover{
+    background:#FFD93D;
+    color:#333;
+}
+
+/* --- Table --- */
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th, td{border:1px solid #ddd;padding:8px;text-align:left;font-size:14px;}
+th{background:#4D96FF;color:white;}
+
+/* --- Status badges --- */
+.status-Submitted{background:#FFA500;color:white;padding:3px 8px;border-radius:6px;font-weight:bold;}
+.status-InProgress{background:#1E90FF;color:white;padding:3px 8px;border-radius:6px;font-weight:bold;}
+.status-Solved{background:#32CD32;color:white;padding:3px 8px;border-radius:6px;font-weight:bold;}
+
+/* --- Cards for citizen issues --- */
+.issue-card{
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #FF9A9E, #FAD0C4);
+    color: #333;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.issue-card:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* --- Hidden sections --- */
+.hidden{display:none;}
+
+/* --- Tabs --- */
+.tab{
+    display:flex;
+    overflow-x:auto;
+    margin-top:10px;
+}
+.tab button{
+    margin-right:5px;
+    padding:8px 15px;
+    border:none;
+    background:#ddd;
+    border-radius:5px;
+    white-space:nowrap;
+    transition: all 0.3s ease;
+}
+.tab button.active{background:#4D96FF;color:white;}
+
+/* --- Footer --- */
+footer{text-align:center;padding:10px;margin-top:20px;background:#4D96FF;color:white;border-radius:6px;}
+
+/* --- Responsive --- */
+@media (max-width:500px){
+    th,td{font-size:12px;padding:6px;}
+    .container{margin:10px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Nyagatare District Feedback System</h1>
+</header>
+
+<!-- Login -->
+<div class="container" id="loginSection">
+<h2>Injira</h2>
+<select id="roleSelect">
+<option value="">Hitamo Role</option>
+<option value="citizen">Umuturage</option>
+<option value="admin">Ubuyobozi</option>
+</select>
+<input type="text" id="username" placeholder="Izina" required>
+<input type="password" id="password" placeholder="Password" required>
+<button onclick="login()">Injira</button>
+<p>Ntukagira konti? <a href="#" onclick="showRegister()">Iyandikishe hano</a></p>
+</div>
+
+<!-- Registration -->
+<div class="container hidden" id="registerSection">
+<h2>Kwiyandikisha</h2>
+<select id="rRole">
+<option value="">Hitamo Role</option>
+<option value="citizen">Umuturage</option>
+<option value="admin">Ubuyobozi</option>
+</select>
+<input type="text" id="rName" placeholder="Izina" required>
+<input type="password" id="rPassword" placeholder="Password" required>
+<select id="rUmurenge" required>
+<option value="">Hitamo Umurenge</option>
+<option value="Nyagatare">Nyagatare</option>
+<option value="Rwemiyaga">Rwemiyaga</option>
+<option value="Rukomo">Rukomo</option>
+<option value="Matimba">Matimba</option>
+<option value="Karama">Karama</option>
+<option value="Gatunda">Gatunda</option>
+<option value="Musha">Musha</option>
+<option value="Cyagaju">Cyagaju</option>
+</select>
+<input type="text" id="rAkagari" placeholder="Shyiramo Akagari uturukamo" required>
+<button onclick="register()">Iyandikishe</button>
+<p>Ufite konti? <a href="#" onclick="showLogin()">Injira hano</a></p>
+</div>
+
+<!-- Citizen Portal -->
+<div class="container hidden" id="citizenPortal">
+<nav>
+<button onclick="logout()">Logout</button>
+</nav>
+<h2>Ikaze, <span id="citizenName"></span></h2>
+<p>Umurenge: <span id="citizenUmurenge"></span>, Akagari: <span id="citizenAkagari"></span></p>
+
+<h3>Gutangaza Ikibazo / Igitekerezo</h3>
+<form id="citizenForm">
+<input type="text" id="cTitle" placeholder="Title" required>
+<select id="cIssue" required>
+<option value="">Hitamo ikibazo</option>
+<option value="Kubura amazi meza yo kunywa">Kubura amazi meza yo kunywa</option>
+<option value="Kubura amashanyarazi ahagije mu midugudu">Kubura amashanyarazi ahagije mu midugudu</option>
+<option value="Ibura ry’akazi ku rubyiruko">Ibura ry’akazi ku rubyiruko</option>
+<option value="Imihanda mibi idahuza imidugudu n’isoko">Imihanda mibi idahuza imidugudu n’isoko</option>
+<option value="Ibura ry’amasoko y’ibihingwa n’amatungo">Ibura ry’amasoko y’ibihingwa n’amatungo</option>
+<option value="Ibura ry’ibikoresho by’ishuri ku bana">Ibura ry’ibikoresho by’ishuri ku bana</option>
+<option value="Ikibazo cyo kubona abarimu n’abaganga b’inzobere">Ikibazo cyo kubona abarimu n’abaganga b’inzobere</option>
+<option value="Guhangana n’ubukene bwimbitse">Guhangana n’ubukene bwimbitse</option>
+<option value="Kubura uburyo buhamye bwo gutwara abantu n’ibintu">Kubura uburyo buhamye bwo gutwara abantu n’ibintu</option>
+<option value="Ikindi kibazo">Ikindi kibazo</option>
+</select>
+<textarea id="cDesc" placeholder="Andika ikibazo cyawe niba kidahari cyangwa ibisobanuro birambuye" required></textarea>
+<button type="submit">Ohereza</button>
+</form>
+
+<h3>Ibibazo Byanjye</h3>
+<div id="citizenCards"></div>
+</div>
+
+<!-- Admin Portal -->
+<div class="container hidden" id="adminPortal">
+<nav>
+<button onclick="logout()">Logout</button>
+</nav>
+<h2>Ikaze, <span id="adminName"></span></h2>
+<p>Umurenge: <span id="adminUmurenge"></span>, Akagari: <span id="adminAkagari"></span></p>
+
+<h3>Dashboard y'Ibibazo Byatanzwe</h3>
+
+<div class="tab" id="mirengeTabs">
+<button class="active" onclick="filterAdmin('all')">Byose</button>
+<button onclick="filterAdmin('Nyagatare')">Nyagatare</button>
+<button onclick="filterAdmin('Rwemiyaga')">Rwemiyaga</button>
+<button onclick="filterAdmin('Rukomo')">Rukomo</button>
+<button onclick="filterAdmin('Matimba')">Matimba</button>
+<button onclick="filterAdmin('Karama')">Karama</button>
+<button onclick="filterAdmin('Gatunda')">Gatunda</button>
+<button onclick="filterAdmin('Musha')">Musha</button>
+<button onclick="filterAdmin('Cyagaju')">Cyagaju</button>
+</div>
+
+<table id="adminTable">
+<tr><th>Citizen</th><th>Title</th><th>Category</th><th>Umurenge</th><th>Akagari</th><th>Status</th><th>Action</th></tr>
+</table>
+
+<div class="report" id="report">
+<h3>Summary Report</h3>
+<ul>
+<li>Total Issues: <span id="totalIssues">0</span></li>
+<li>Submitted: <span id="totalSubmitted">0</span></li>
+<li>In Progress: <span id="totalInProgress">0</span></li>
+<li>Solved: <span id="totalSolved">0</span></li>
+</ul>
+
+<h4>Status Pie Chart</h4>
+<canvas id="statusChart" width="400" height="200"></canvas>
+
+<h4>Issues by Umurenge</h4>
+<canvas id="umurengeChart" width="400" height="200"></canvas>
+</div>
+</div>
+
+<footer>
+Nyagatare District - Innovation & Feedback System
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// --- LocalStorage ---
+let users = JSON.parse(localStorage.getItem('users'))||[];
+let issues = JSON.parse(localStorage.getItem('issues'))||[];
+let currentUser = {name:"", role:"", umurenge:"", akagari:""};
+let statusChart, umurengeChart;
+
+// --- Show / Hide ---
+function showRegister(){ document.getElementById('loginSection').classList.add('hidden'); document.getElementById('registerSection').classList.remove('hidden'); }
+function showLogin(){ document.getElementById('registerSection').classList.add('hidden'); document.getElementById('loginSection').classList.remove('hidden'); }
+
+// --- Save ---
+function saveData(){ localStorage.setItem('users', JSON.stringify(users)); localStorage.setItem('issues', JSON.stringify(issues)); }
+
+// --- Register ---
+function register(){
+    const name=document.getElementById('rName').value.trim();
+    const role=document.getElementById('rRole').value;
+    const password=document.getElementById('rPassword').value;
+    const umurenge=document.getElementById('rUmurenge').value;
+    const akagari=document.getElementById('rAkagari').value.trim();
+    if(!name||!role||!password||!umurenge||!akagari){ alert("Shyiramo amakuru yose"); return; }
+    if(users.find(u=>u.name===name)){ alert("Izina rikoreshwa!"); return; }
+    users.push({name,role,password,umurenge,akagari});
+    saveData();
+    alert("Iyandikishije neza! Ubu winjire");
+    showLogin();
+}
+
+// --- Login ---
+function login(){
+    const name=document.getElementById('username').value.trim();
+    const role=document.getElementById('roleSelect').value;
+    const password=document.getElementById('password').value;
+    if(!name||!role||!password){ alert("Shyiramo amakuru yose"); return; }
+    const user=users.find(u=>u.name===name&&u.role===role&&u.password===password);
+    if(!user){ alert("Login ntibyakunze"); return; }
+    currentUser={...user};
+    document.getElementById('loginSection').classList.add('hidden');
+    if(role==='citizen'){
+        document.getElementById('citizenPortal').classList.remove('hidden');
+        document.getElementById('citizenName').innerText=user.name;
+        document.getElementById('citizenUmurenge').innerText=user.umurenge;
+        document.getElementById('citizenAkagari').innerText=user.akagari;
+    }else{
+        document.getElementById('adminPortal').classList.remove('hidden');
+        document.getElementById('adminName').innerText=user.name;
+        document.getElementById('adminUmurenge').innerText=user.umurenge;
+        document.getElementById('adminAkagari').innerText=user.akagari;
+    }
+    updateTables();
+}
+
+// --- Logout ---
+function logout(){ 
+    currentUser={name:"",role:"",umurenge:"",akagari:""}; 
+    document.getElementById('loginSection').classList.remove('hidden'); 
+    document.getElementById('citizenPortal').classList.add('hidden'); 
+    document.getElementById('adminPortal').classList.add('hidden'); 
+}
+
+// --- Citizen form ---
+document.getElementById('citizenForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    let title=document.getElementById('cTitle').value;
+    let desc=document.getElementById('cDesc').value;
+    let category=document.getElementById('cIssue').value;
+    issues.push({id:issues.length+1,citizen:currentUser.name,title,description:desc,category,umurenge:currentUser.umurenge,akagari:currentUser.akagari,status:"Submitted"});
+    saveData();
+    this.reset();
+    updateTables();
+});
+
+// --- Update tables / cards ---
+function updateTables(){
+    // Citizen cards
+    const citizenDiv=document.getElementById('citizenCards');
+    citizenDiv.innerHTML="";
+    issues.filter(i=>i.citizen===currentUser.name).forEach(i=>{
+        citizenDiv.innerHTML+=`<div class="issue-card">
+        <h4>${i.title}</h4>
+        <p><strong>Category:</strong> ${i.category}</p>
+        <p class="status-${i.status}"><strong>Status:</strong> ${i.status}</p>
+        <p>${i.description}</p>
+        </div>`;
+    });
+
+    // Admin table
+    if(currentUser.role==='admin'){
+        let aTable=document.getElementById('adminTable');
+        aTable.innerHTML="<tr><th>Citizen</th><th>Title</th><th>Category</th><th>Umurenge</th><th>Akagari</th><th>Status</th><th>Action</th></tr>";
+        issues.forEach(i=>{ 
+            aTable.innerHTML+=`<tr>
+            <td>${i.citizen}</td><td>${i.title}</td><td>${i.category}</td><td>${i.umurenge}</td><td>${i.akagari}</td><td class="status-${i.status}">${i.status}</td>
+            <td><select onchange="changeStatus(${i.id},this.value)"><option value="">Hindura Status</option><option value="InProgress">In Progress</option><option value="Solved">Solved</option></select></td>
+            </tr>`;
+        });
+        // Report
+        document.getElementById('totalIssues').innerText=issues.length;
+        document.getElementById('totalSubmitted').innerText=issues.filter(i=>i.status==='Submitted').length;
+        document.getElementById('totalInProgress').innerText=issues.filter(i=>i.status==='InProgress').length;
+        document.getElementById('totalSolved').innerText=issues.filter(i=>i.status==='Solved').length;
+        drawChart();
+    }
+}
+
+// --- Change status ---
+function changeStatus(id,value){ 
+    let i=issues.find(x=>x.id===id); 
+    if(i&&value){ i.status=value; saveData(); updateTables(); } 
+}
+
+// --- Filter admin ---
+function filterAdmin(mirenge){
+    let aTable=document.getElementById('adminTable');
+    document.querySelectorAll('#mirengeTabs button').forEach(t=>t.classList.remove('active'));
+    event.target.classList.add('active');
+    aTable.innerHTML="<tr><th>Citizen</th><th>Title</th><th>Category</th><th>Umurenge</th><th>Akagari</th><th>Status</th><th>Action</th></tr>";
+    issues.filter(i=>mirenge==='all'||i.umurenge===mirenge).forEach(i=>{ 
+        aTable.innerHTML+=`<tr>
+        <td>${i.citizen}</td><td>${i.title}</td><td>${i.category}</td><td>${i.umurenge}</td><td>${i.akagari}</td><td class="status-${i.status}">${i.status}</td>
+        <td><select onchange="changeStatus(${i.id},this.value)"><option value="">Hindura Status</option><option value="InProgress">In Progress</option><option value="Solved">Solved</option></select></td>
+        </tr>`;
+    });
+    drawChart();
+}
+
+// --- Charts ---
+function drawChart(){
+    // Status Pie
+    const ctxStatus = document.getElementById('statusChart').getContext('2d');
+    const dataStatus = {
+        labels:['Submitted','InProgress','Solved'],
+        datasets:[{
+            data:[
+                issues.filter(i=>i.status==='Submitted').length,
+                issues.filter(i=>i.status==='InProgress').length,
+                issues.filter(i=>i.status==='Solved').length
+            ],
+            backgroundColor:['#FFA500','#1E90FF','#32CD32']
+        }]
+    };
+    if(statusChart) statusChart.destroy();
+    statusChart=new Chart(ctxStatus,{type:'pie',data:dataStatus});
+
+    // Umurenge Chart
+    const ctxU = document.getElementById('umurengeChart').getContext('2d');
+    const mirenge=['Nyagatare','Rwemiyaga','Rukomo','Matimba','Karama','Gatunda','Musha','Cyagaju'];
+    const dataU = {
+        labels: mirenge,
+        datasets:[{
+            label:'Ibibazo byatanzwe',
+            data: mirenge.map(m=>issues.filter(i=>i.umurenge===m).length),
+            backgroundColor:['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#FF9A9E','#FAD0C4','#B28DFF','#76FF03']
+        }]
+    };
+    if(umurengeChart) umurengeChart.destroy();
+    umurengeChart=new Chart(ctxU,{type:'bar',data:dataU,options:{responsive:true,plugins:{legend:{display:false}}}});
+}
+</script>
+</body>
+</html>
